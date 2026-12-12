@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.7.0 — 12 December 2026
+
+- **Saving GitHub Actions minutes without losing accuracy**, on the owner's decision of 12 December
+  2026: "make these measures global in all my projects". In the owner's main project, the first
+  twelve days of the month used about 3,650 minutes against a 3,000-minute plan; nine tenths of it
+  was the automatic check on every push, and about a third of that was runs that failed. A new
+  section in `SKILL.md` and section 13 of `references/workflow.md`: R0 accuracy first; R1 push
+  less often (at the latest every 45 minutes); R2 test locally first; R3 a pre-push guard; R4
+  records-only pushes run only the record checks; R5 superseded runs cancelled, never a database
+  apply, backup, restore test, night job or hosted write; R6 cheaper machines and cached installs;
+  R7 heavy and hosted jobs at named moments; R8 minutes measured at every `/wrap` and reported to
+  the owner each week; R9 billing alerts, never a hard stop. R4, R5 and R6 are *Recommended*
+  until a project proves them.
+- New scripts: `pre-push-guard.mjs` (R3: the task count in the state file and the project's own
+  `check:records`; installed by `prepare`), `ci-scope.mjs` (R4: records only only when every
+  changed file is a record, no commit carries `[full-ci]`, and the full CI passed on the head
+  before; any doubt or error runs everything), `ci-minutes.mjs` (R8: minutes per workflow as
+  GitHub counts them, the minutes lost to runs that failed only on out-of-date records, and the
+  month against the allowance). `install.sh` places them.
+- Templates: the CI gains a `records` job on the cheapest runner, which `verify` and `isolation`
+  follow; `CLAUDE.md` gains the minutes section and a `**GitHub minutes:**` line; `/wrap` measures
+  the session's minutes and runs the guard before it pushes; the chain task and the check-in carry
+  the rules; the weekly report of the month joins the advisor chat's check-ins.
+- Adoption in an existing project: R0–R9 in one CI change on a commit of its own, the CI green,
+  the minutes measured before and after (`references/adopting.md`).
+- **Two older lines are replaced by the new rules, and say so:** "commit and push at every natural
+  step" (and "commit and push after each" spec-kit step) now reads "commit at every natural step,
+  push as R1 says"; the installation's "a monthly budget with a stop" now reads "a billing alert,
+  never a hard stop" (R9). Every other rule reads as before.
+
 ## 1.6.0 — 20 November 2026
 
 - **The deep review and the OpenAI API key are removed, on the owner's decision.** Every review runs

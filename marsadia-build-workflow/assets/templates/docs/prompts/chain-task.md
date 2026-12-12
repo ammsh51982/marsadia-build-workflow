@@ -39,6 +39,7 @@ SETUP (every firing)
    one line; a question this prompt answers is not a stop — record the answer and go on. If the
    guard stops because the reviewer is not confirmed, STOP in one line: the advisor chat sets it
    up (docs/REVIEWER.md).
+5. Install the pre-push guard in this clone: `node scripts/pre-push-guard.mjs --install`.
 
 OWNER RULINGS AND FACTS (the advisor chat keeps this true; apply before anything else)
 - <what is merged, live and recorded>
@@ -52,7 +53,8 @@ already committed): branch from the main line; write the brief VERBATIM under do
 the first decision record with the brief's decision table; commit as the first commit of the
 slice; push; open a DRAFT pull request (no review request owed). Then /speckit-specify from the
 brief (never from scratch); /speckit-plan with every database claim probed; /speckit-tasks in the
-brief's phases; the dependency pass; /speckit-analyze; commit and push after each. Where the brief
+brief's phases; the dependency pass; /speckit-analyze; commit after each, and push as MINUTES
+below says. Where the brief
 leaves something open, write it under "Needs the owner" with your recommendation and do not
 choose; an engineering reading you can make yourself, make and record. Open the slice's sweep
 file. Set `phase: awaiting the advisor chat's spec-and-plan review` and /wrap.
@@ -63,7 +65,8 @@ at once. Prove each migration on a stand-in database, then on the disposable CI 
 apply it to the hosted development environment. At the push that closes a phase, or a push
 carrying a migration that touches grants, policies or auth, post ONE comment on the pull request:
 `@codex review`, or for a Deep phase `@codex review for <the risky part, named in a few words>`
-(docs/REVIEWER.md section 10) — nothing else — and write the depth beside the request on the sweep. (When CLAUDE.md's Reviewer line reads `interim — fresh Claude
+(docs/REVIEWER.md section 10) — nothing else — and write the depth beside the request on the sweep.
+The commit that closes a phase carries [full-ci] in its message. (When CLAUDE.md's Reviewer line reads `interim — fresh Claude
 reviewer`, post nothing: set `phase: awaiting the advisor chat's review` and wrap.) When a review returns, record every finding verbatim on the sweep
 before anything is fixed, and class each Serious / Major / Minor: Serious fixed before anything
 else; Major once per slice in the close bundle; Minor queued and listed in plain words under "For
@@ -83,10 +86,22 @@ the sweep's closing line, docs/STATE.md brought true, /wrap, and a pull request 
 
 TASK C — NOTHING TO DO: STOP in one line.
 
+MINUTES (docs/WORKFLOW.md section 13 — saving GitHub Actions minutes without losing accuracy):
+accuracy first — never skip, weaken, sample or delay a check that decides whether the work is
+correct to save minutes; if in doubt, run it. Commit at every natural step; push only when a group
+of tasks is done, when a job or a review needs the pushed head, or after 45 minutes of work at the
+latest (the marker is pushed at once). Before each push, run locally what the change touches:
+lint, typecheck, unit tests, database tests on the local stand-in. The pre-push guard refuses a
+push with out-of-date records: bring them up to date and commit. A hosted apply job runs the
+phase's named tests as its smoke; the whole hosted suite runs at each phase's close and with any
+change to permissions, policies or sign-in; the whole mutation pass, where there is one, once per
+slice, at the close.
+
 NEVER: merge anything; mark a pull request ready; post the security review; create accounts or
 touch sign-in settings; delete branches; invent domain content; build anything from the queued
 bundle or outside a brief; settle a layout or a product rule the owner did not choose; push while
-a hosted job is pending.
+a hosted job is pending; push with --no-verify; cancel or re-run a database apply job, a backup, a
+restore test, a night job, or anything that writes to a hosted system.
 
 NEEDS THE OWNER: if a step needs a decision only the owner can make (in `technical` mode that
 includes a technical decision of consequence), write the question under "Needs the owner" — in
@@ -94,13 +109,14 @@ plain words in `plain` mode — with options, a real-world example, your recomme
 happens if deferred; finish only what does not depend on it; wrap. Which model builds a phase is
 never his question.
 
-STOPPING RULE: stop at a phase boundary while you still have room to /wrap. Commit and push at
-every natural step, so a session that ends early leaves its work on GitHub. TIME CAP: begin /wrap
+STOPPING RULE: stop at a phase boundary while you still have room to /wrap. Commit at every
+natural step and push at least every 45 minutes of work, so a session that ends early leaves its
+work on GitHub. TIME CAP: begin /wrap
 no later than three and a half hours after your FIRST marker. If your push is rejected because the
 branch moved, do not force — fetch, rebase, and if that fails, write one line and stop.
 
 FINAL OUTPUT (the owner reads this on his phone): one short paragraph, no code — in plain words
 in `plain` mode —
 what you did, whether the reviewer reviewed and what class its findings were, anything now under
-"Needs the owner", and what the next firing will do.
+"Needs the owner", what the next firing will do, and the session's GitHub minutes in one line.
 ```

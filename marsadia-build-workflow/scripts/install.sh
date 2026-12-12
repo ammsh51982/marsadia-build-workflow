@@ -89,6 +89,11 @@ copy_one "$SKILL_DIR/references/workflow.md" "docs/WORKFLOW.md"
 copy_one "$SKILL_DIR/references/codex-review.md" "docs/REVIEWER.md"
 copy_one "$SKILL_DIR/scripts/check-codex.mjs" "scripts/check-codex.mjs"
 
+# The minutes rules: the pre-push guard (R3), records only or the full CI (R4), the measure (R8).
+copy_one "$SKILL_DIR/scripts/pre-push-guard.mjs" "scripts/pre-push-guard.mjs"
+copy_one "$SKILL_DIR/scripts/ci-scope.mjs" "scripts/ci-scope.mjs"
+copy_one "$SKILL_DIR/scripts/ci-minutes.mjs" "scripts/ci-minutes.mjs"
+
 echo
 echo "Marsadia Build Workflow — files placed in: $TARGET"
 echo
@@ -162,3 +167,6 @@ echo "  3. Write the project's rules:  /speckit-constitution  (start from docs/c
 echo "  4. Check the guard:  node scripts/session-guard.mjs"
 echo "  5. Continue with references/installation.md (GitHub, the reviewer, the scheduled tasks)."
 echo "  6. The reviewer: Claude sets up and proves Codex review (docs/REVIEWER.md); no slice is built before it."
+echo "  7. The minutes rules (docs/WORKFLOW.md section 13): in package.json add"
+echo "     \"prepare\": \"node scripts/pre-push-guard.mjs --install\", require the 'records' check,"
+echo "     and record the plan's allowance and the billing alert (an alert, never a stop) in CLAUDE.md."

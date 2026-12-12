@@ -110,7 +110,9 @@ bash ~/.claude/skills/marsadia-build-workflow/scripts/install.sh <project-folder
 It adds `CLAUDE.md`, `AGENTS.md`, `docs/STATE.md`, `docs/WORKFLOW.md`, `docs/REVIEWER.md`, the brief, decision, sweep
 and acceptance templates, the three scheduled-task instructions under `docs/prompts/`, the
 `SessionStart` hook, the `/wrap` command, a checks skeleton and `scripts/session-guard.mjs`. It
-never overwrites a file that exists; it lists those for comparing by hand.
+never overwrites a file that exists; it lists those for comparing by hand. It also adds the three
+scripts of the minutes rules (`SKILL.md`, "Saving GitHub Actions minutes without losing
+accuracy"): `scripts/pre-push-guard.mjs`, `scripts/ci-scope.mjs` and `scripts/ci-minutes.mjs`.
 
 The script ends with two questions for the owner, each answered with one word, and writes the
 answers into `CLAUDE.md`: **plain** or **technical** (`Owner mode:` — how technical matters reach
@@ -140,9 +142,17 @@ severities, in `AGENTS.md` (what the reviewer flags).
 2. Replace the placeholders in `.github/workflows/ci.yml` with the project's own commands, and
    confirm both jobs — `verify` and `isolation` — run on a pull request.
 3. Protect the main line with a branch rule: changes only through a pull request, and both checks
-   required. From then on even a records-only change goes through a pull request.
-4. If the checks use paid minutes, set a monthly budget with a stop, so a runaway job cannot run
-   up a bill.
+   required. From then on even a records-only change goes through a pull request. Require the
+   template's third check, `records`, as well: it decides whether a push changed only records
+   (R4 of the minutes rules).
+4. If the checks use paid minutes, set a billing alert, never a hard stop: a stop would also halt
+   backups and night jobs (R9 of the minutes rules). Billing settings are the owner's: ask him
+   before changing any, and record the plan's monthly allowance and the alert in the
+   `**GitHub minutes:**` line of `CLAUDE.md`.
+5. The pre-push guard (R3): in `package.json`, add
+   `"prepare": "node scripts/pre-push-guard.mjs --install"` to `scripts`, so every install puts
+   the hook in the clone. Without `package.json`, run `node scripts/pre-push-guard.mjs --install`
+   once per clone (each session's setup does).
 
 ### 9. The independent reviewer
 
@@ -186,5 +196,7 @@ and changes it back afterwards.
    `verdict: STOP (another session holds the slice)`; `--clear` returns it to GO.
 4. A draft pull request shows both checks, and the reviewer is proved: the `**Reviewer:**` line in
    `CLAUDE.md` is filled (`references/codex-review.md`, section 5).
-5. The first slice should be a small one — the project's skeleton and its checks — so the whole
+5. The same pull request shows the `records` check, and `node scripts/pre-push-guard.mjs` prints
+   `pre-push guard: records current.`
+6. The first slice should be a small one — the project's skeleton and its checks — so the whole
    loop is walked once before anything important depends on it.

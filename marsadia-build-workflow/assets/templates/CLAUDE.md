@@ -9,6 +9,8 @@ The owner decides the product.
 
 **Reviewer:** <not yet confirmed — Claude sets up and proves Codex review (docs/REVIEWER.md) before the first slice is built>
 
+**GitHub minutes:** <the plan's monthly allowance of GitHub Actions minutes, and the owner's billing alert — an alert, never a stop (docs/WORKFLOW.md, section 13, R9)>
+
 This project follows the **Marsadia Build Workflow** (`docs/WORKFLOW.md`).
 
 ## Read this first, every session
@@ -101,8 +103,36 @@ sign-in or project settings; deletes branches; builds queued Minors or anything 
 settles a layout or a product rule the owner did not choose; invents domain content; pushes while
 a hosted job is pending.
 
-Commit and push at every natural step. Begin `/wrap` before the time cap (3.5 hours after the
-first marker). Never force-push.
+Commit at every natural step; push as "Saving GitHub Actions minutes" below says. Begin `/wrap`
+before the time cap (3.5 hours after the first marker). Never force-push.
+
+## Saving GitHub Actions minutes without losing accuracy
+
+The automatic checks are paid for in minutes from the owner's plan. Spend fewer; never by losing
+accuracy. In full: `docs/WORKFLOW.md`, section 13.
+
+- **R0 Accuracy first.** Never skip, weaken, sample or delay a check that decides whether the
+  work is correct in order to save minutes. If in doubt, run the check.
+- **R1 Push less often.** Commit at every natural step; push only when a group of tasks is done,
+  when a job or a review needs the pushed head, or after 45 minutes of work at the latest. The
+  session marker is pushed at once. Commits that only change records travel with the next push.
+- **R2 Test locally first.** Before each push, run locally what the change touches: lint,
+  typecheck, unit tests, and database tests on the local stand-in (the commands below).
+- **R3 Pre-push guard.** `scripts/pre-push-guard.mjs` refuses a push whose records are out of
+  date; `/wrap` runs it too. Bring the records up to date and commit. Never push with
+  `--no-verify`.
+- **R4 Records-only pushes run only record checks** (recommended). The commit that closes a phase
+  carries `[full-ci]` in its message, so that push runs the full CI.
+- **R5 Superseded CI runs are cancelled** (recommended). Never cancel or re-run a database apply
+  job, a backup, a restore test, a night job, or anything that writes to a hosted system.
+- **R6 Light jobs on the cheapest machine, installs cached** (recommended); never a correctness
+  check on a machine where it cannot run fully.
+- **R7 Hosted jobs.** One at a time; an apply job runs the phase's named tests as its smoke; the
+  whole hosted suite once at each phase's close and with any change to permissions, policies or
+  sign-in; the whole mutation pass, where there is one, once per slice, at the close.
+- **R8 Measure.** `/wrap` reports the session's minutes (`scripts/ci-minutes.mjs`).
+- **R9 Money safety.** Billing uses an alert, never a hard stop. No billing setting changes
+  without the owner's yes.
 
 ## Layout
 
@@ -124,6 +154,9 @@ docs/REVIEWER.md        the reviewer: setup, proof, use, barriers
 specs/                  spec-kit output per slice
 scripts/session-guard.mjs
 scripts/check-codex.mjs  proves that Codex review answers on this repository
+scripts/pre-push-guard.mjs  refuses a push with out-of-date records (R3)
+scripts/ci-scope.mjs     records only, or the full CI (R4)
+scripts/ci-minutes.mjs   GitHub Actions minutes, per workflow (R8)
 ```
 
 ## Stack and commands

@@ -10,7 +10,7 @@ description: The owner's default way of building software with Claude — an own
 *All rights reserved. You may install the skill and use the workflow on your own projects without
 asking; please ask before sharing a copy or publishing a changed version: marsadia.co@gmail.com*
 
-Version 1.6.0 · Templates, scripts and the full text live in the repository
+Version 1.7.0 · Templates, scripts and the full text live in the repository
 `ammsh51982/marsadia-build-workflow`. When that repository can be attached or is installed
 beside this file, read its `references/` and use its `assets/templates/` and `scripts/`. When it
 cannot be reached, this file alone is enough to run the workflow.
@@ -222,6 +222,7 @@ the whole project in `docs/<slice>-SWEEP.md`.
 | `specs/<slice>/` | spec-kit output: `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `tasks.md` |
 | `scripts/session-guard.mjs` | The guard every chained session runs first |
 | `docs/REVIEWER.md`, `scripts/check-codex.mjs` | How the reviewer is set up, proved and used; the check that proves it |
+| `scripts/pre-push-guard.mjs`, `scripts/ci-scope.mjs`, `scripts/ci-minutes.mjs` | The minutes rules below: the pre-push guard (R3), records only or the full CI (R4), the measure (R8) |
 
 ## Chained sessions
 
@@ -247,9 +248,9 @@ What one session does:
 3. **Mark** — `--open <name>`, commit and push at once.
 4. **Work by state** — open a slice when a brief arrives; otherwise build the next unbuilt phase
    and request the code review at its close; or write the post-merge record; or stop.
-5. **Wrap** — commit and push at every natural step; begin `/wrap` before the time cap (3.5 hours
-   after the first marker); `/wrap` updates `docs/STATE.md`, clears the marker, pushes. Never
-   force-push.
+5. **Wrap** — commit at every natural step and push as R1 below says; begin `/wrap` before the
+   time cap (3.5 hours after the first marker); `/wrap` updates `docs/STATE.md`, clears the
+   marker, pushes. Never force-push.
 6. **Report** — one short plain-words paragraph: what was done, what the reviewer found and its
    class, anything needing the owner, what the next session will do.
 
@@ -258,6 +259,37 @@ sign-in or project settings; deletes branches; builds queued Minors or anything 
 settles a layout or product rule the owner did not choose; invents domain content; pushes while a
 hosted job is pending. A decision that is the owner's is written in plain words under "Needs the
 owner" with a recommendation; the session finishes only what does not depend on it, and wraps.
+
+## Saving GitHub Actions minutes without losing accuracy
+
+The automatic checks run on GitHub's machines and are paid for in minutes from the owner's plan.
+These rules spend fewer minutes and never pay for it with accuracy. They hold in every project on
+this workflow. R4, R5 and R6 are *Recommended*: the default, to be confirmed the first time each
+runs for a full slice in a real project. The others are in force.
+
+| # | Rule | Status |
+| --- | --- | --- |
+| R0 | **Accuracy first.** Never skip, weaken, sample or delay a check that decides whether the work is correct in order to save minutes. If in doubt, run the check. A saving that would lower accuracy is refused | In force |
+| R1 | **Push less often.** Commit at every natural step, but push only when a group of tasks is done, when a job or a review needs the pushed head, or after 45 minutes of work at the latest. Commits that only change records travel with the next push. The session marker is still pushed at once, because other sessions read it; the 45-minute limit keeps the one-hour "no push" check of a live session true | In force |
+| R2 | **Test locally first.** Before each push, run locally what the change touches — lint, typecheck, unit tests, and database tests on a local stand-in where the project has one — so the pushed CI confirms rather than discovers | In force |
+| R3 | **Pre-push guard.** A git pre-push hook (`scripts/pre-push-guard.mjs`), installed for every clone by the `prepare` script and also run by `/wrap`, refuses a push whose generated records (state-file counts, generated inventories) are out of date. Never push with `--no-verify` | In force |
+| R4 | **Records-only pushes run only record checks.** When a push changes only records (state file, review notes, decision records, briefs, specs, word lists), CI runs only the quick record checks. Code, migration, test, workflow and dependency changes run the full CI. The push that closes a phase always runs the full CI: its closing commit carries `[full-ci]` in its message. A records-only push also runs everything when the head before it did not pass the full CI (`scripts/ci-scope.mjs`) | Recommended |
+| R5 | **Cancel superseded runs.** A newer push cancels the older CI run on the same branch. NEVER cancel or re-run a database apply job, a backup, a restore test, a scheduled night job, or anything that writes to a hosted system | Recommended |
+| R6 | **Cheaper machines and caching.** Light jobs (record checks, lint) run on the cheapest GitHub runner that fits, and dependency installs are cached. Never move a correctness check to a machine where it cannot run fully | Recommended |
+| R7 | **Heavy and hosted jobs.** One hosted job at a time. An apply job runs the phase's named tests as its smoke. The whole hosted suite runs once at each phase's close, and with any change to permissions, policies or sign-in. The whole mutation pass, where the project has one, runs once per slice, at the close | In force |
+| R8 | **Measure.** Every `/wrap` reports the session's job minutes per workflow, and separately the minutes lost to runs that failed only on stale records (`scripts/ci-minutes.mjs`). The advisor chat reports the month's total against the plan's allowance to the owner, in plain words: at its first check of each week, and at once when the month is on course to pass the allowance — then with what is being cut, never a check that decides correctness | In force |
+| R9 | **Money safety.** The owner's GitHub billing uses an alert, never a hard stop that could halt backups or night jobs. Ask the owner before changing any billing setting | In force |
+
+In a project they live in the CI template (`.github/workflows/ci.yml`: the `records` job, the
+cancelling of superseded runs, the cached installs), the three scripts in the table of standing
+files, the `prepare` line of `package.json` (`"prepare": "node scripts/pre-push-guard.mjs --install"`),
+and the `**GitHub minutes:**` line of `CLAUDE.md` — the plan's monthly allowance and the owner's
+billing alert.
+
+**Adopting them in a project already under way:** apply R0–R9 in one CI change, on a commit of
+its own, with the CI green on it, and the minutes measured before and after
+(`node scripts/ci-minutes.mjs <owner/repo> --since <time>`, the same length of work on each side).
+Details: `references/adopting.md`.
 
 ## Scheduled pieces and steering
 
@@ -285,6 +317,7 @@ mode: whenever it reads the results):
 | New findings | Checks the class; Minors go to the owner as a short list |
 | A question under "Needs the owner" | Brings it to him with options, an example and a recommendation |
 | Ready for acceptance | Tells the owner and offers the sitting |
+| The first check of a week | Measures the month's GitHub minutes against the plan's allowance and tells the owner in one plain line (R8) |
 
 ## The owner's part
 
@@ -311,3 +344,4 @@ owner; separate the live site from the test area before the first real user's da
 | The owner's two settings recorded for a project | The `Owner mode:` and `Session mode:` lines in the project's `CLAUDE.md` |
 | Project files to copy | `assets/templates/` (placed by `scripts/install.sh <project-folder>`) |
 | The chain, check-in and daily-check instructions | `assets/templates/docs/prompts/` |
+| Saving GitHub Actions minutes: the rules, how CI decides, adopting them | `references/workflow.md` section 13; `references/adopting.md` |

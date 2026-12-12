@@ -1,6 +1,6 @@
 # The reviewer — Codex review
 
-Part of the Marsadia Build Workflow, version 1.6.0. In each project this file is copied to
+Part of the Marsadia Build Workflow, version 1.7.0. In each project this file is copied to
 `docs/REVIEWER.md`.
 
 Codex, OpenAI's coding agent, reviews the work on every pull request. It is the workflow's

@@ -1,6 +1,6 @@
 # Marsadia Build Workflow
 
-Version 1.6.0
+Version 1.7.0
 
 *Created by Dr. Ahmed Hegazy — a physician bringing AI into everyday healthcare, and the founder of Marsadia.*
 
@@ -43,6 +43,13 @@ migrations, permissions, money and personal data, less for ordinary screens, non
 the risky work, the request tells Codex where to look hardest. Every review runs on the owner's
 ChatGPT plan: no OpenAI API key, nothing billed separately.
 
+**Saving GitHub Actions minutes without losing accuracy.** In every project, sessions push less
+often and test locally first; a guard stops a push whose records are out of date; a push that
+changes only records runs only the quick record checks; superseded runs are cancelled; light jobs
+run on the cheapest machine. Accuracy comes first: no check that decides whether the work is
+correct is ever skipped or weakened to save minutes. Every session reports its minutes, the owner
+hears each week where the month stands against his plan, and billing uses an alert, never a stop.
+
 ## What is in this repository
 
 | Path | What it is |
@@ -56,6 +63,9 @@ ChatGPT plan: no OpenAI API key, nothing billed separately.
 | `marsadia-build-workflow/scripts/session-guard.mjs` | The guard every chained session runs first |
 | `marsadia-build-workflow/scripts/install.sh` | Places the templates in a project without overwriting anything |
 | `marsadia-build-workflow/scripts/check-codex.mjs` | Proves that Codex review answers on a repository |
+| `marsadia-build-workflow/scripts/pre-push-guard.mjs` | Refuses a push whose records are out of date (the minutes rules, R3) |
+| `marsadia-build-workflow/scripts/ci-scope.mjs` | Decides whether a push runs only the record checks or the full CI (R4) |
+| `marsadia-build-workflow/scripts/ci-minutes.mjs` | Measures GitHub Actions minutes per workflow, for a session or a month (R8) |
 | `CHANGELOG.md` | What changed in each version |
 
 ## Install

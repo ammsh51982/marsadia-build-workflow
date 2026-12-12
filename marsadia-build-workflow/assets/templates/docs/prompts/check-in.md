@@ -43,6 +43,11 @@ RULES
     docs/REVIEWER.md sections 7 and 8. Only section 8's barriers go to the owner.
 (i) The guard stopped because the reviewer is not confirmed → set it up and prove it
     (docs/REVIEWER.md sections 4 and 5), then fire.
+(j) The first check-in of a week → measure the month's GitHub Actions minutes:
+    `node scripts/ci-minutes.mjs <owner>/<repo> --month --allowance <the allowance in CLAUDE.md>`,
+    and tell the owner in one plain line where the month stands against the allowance. If it is
+    on course to pass it, the same line says what is being cut — never a check that decides
+    correctness (docs/WORKFLOW.md section 13).
 
 Tell the owner only what changed or what needs his decision. Then set the next check-in, carrying
 this state forward.

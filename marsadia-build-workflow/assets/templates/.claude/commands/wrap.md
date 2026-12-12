@@ -33,9 +33,18 @@ Wrap up this session by writing its state to disk.
 
 5. Clear the session marker: `node scripts/session-guard.mjs --clear`.
 
-6. Commit with the message `chore: session state <slice-id>` and push if the branch exists on the
+6. Measure this session's GitHub Actions minutes (R8 of "Saving GitHub Actions minutes",
+   `docs/WORKFLOW.md` section 13):
+   `node scripts/ci-minutes.mjs <owner/repo> --since <this session's first marker time> --branch <branch>`.
+   Add one line to "Last chained session": the minutes per workflow, and separately the minutes
+   lost to runs that failed only on out-of-date records.
+
+7. Run the pre-push guard (R3): `node scripts/pre-push-guard.mjs`. If it says the records are out
+   of date, bring them up to date and run it again until it passes. Never push with `--no-verify`.
+
+8. Commit with the message `chore: session state <slice-id>` and push if the branch exists on the
    remote. If the push is rejected because the branch moved, fetch and rebase; never force.
 
-7. Report back in one short paragraph of plain words: what was completed, what the reviewer
-   found and its class, anything the owner must decide, and what the next session will do. Do not
-   produce a handoff message — the file is the handoff.
+9. Report back in one short paragraph of plain words: what was completed, what the reviewer
+   found and its class, anything the owner must decide, and what the next session will do, with
+   the minutes line of step 6. Do not produce a handoff message — the file is the handoff.

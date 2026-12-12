@@ -1,6 +1,21 @@
 # Marsadia Build Workflow — the automatic checks.
 # A skeleton: replace each <command> with the project's own, and delete what does not apply.
-# Two jobs, so the branch rule on the main line can require both by name.
+# Three jobs, so the branch rule on the main line can require each by name: `records` runs on
+# every push; `verify` and `isolation` run whenever the push changed more than records.
+#
+# The minutes rules (docs/WORKFLOW.md, "Saving GitHub Actions minutes without losing accuracy"):
+#   R0  Accuracy first. Nothing here skips, weakens or samples a check that decides whether the
+#       work is correct. If in doubt, the full CI runs.
+#   R4  A push that changes only records runs only `records`. Code, migrations, tests, workflows
+#       and dependencies run everything; so does a commit marked [full-ci] (the push that closes
+#       a phase), and so does a push whose previous head did not pass the full CI
+#       (scripts/ci-scope.mjs). Recommended until proven in the project.
+#   R5  A newer push cancels the older run of THIS workflow on the same branch. A database apply
+#       job, a backup, a restore test, a night job, or anything that writes to a hosted system
+#       never goes in this workflow, never gets cancel-in-progress, and is never cancelled or
+#       re-run by hand. Recommended until proven.
+#   R6  `records` runs on the cheapest runner; the checks keep a full machine; installs are
+#       cached. Recommended until proven.
 name: CI
 
 on:
@@ -14,13 +29,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  records:
+    # R4: records only, or everything? Then the record checks — the same check the pre-push
+    # guard runs before every push (R3). Light work, so the cheapest runner (R6): ubuntu-slim has
+    # one CPU and a 15-minute limit; where the account cannot use it, ubuntu-latest.
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      checks: read
+      actions: read
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: scope
+        name: Records only, or the full CI (R4)
+        run: node scripts/ci-scope.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # If the project's own `check:records` needs its dependencies, install them here, cached:
+      #   with setup-node above add `cache: npm`, then: - run: npm ci
+      - name: Record checks (R3, R4)
+        run: node scripts/pre-push-guard.mjs
+
   verify:
-    # Lint, typecheck, unit tests and the build.
+    # Lint, typecheck, unit tests and the build. Runs unless `records` found a records-only
+    # push; if `records` failed or gave no answer, it runs (R0).
+    needs: records
+    if: ${{ !cancelled() && needs.records.outputs.full != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # - uses: actions/setup-node@v4   # or the setup step of the project's own language
-      #   with: { node-version: 22, cache: npm }
+      #   with: { node-version: 22, cache: npm }   # the cache saves the install's minutes (R6)
       # - run: <install>      # e.g. npm ci
       # - run: <lint>         # e.g. npm run lint
       # - run: <typecheck>    # e.g. npm run typecheck
@@ -31,9 +75,11 @@ jobs:
   isolation:
     # The suite that proves the non-negotiable rules (for example: one customer cannot read
     # another's data). Run it on a disposable database started inside the job, so a pull request
-    # never receives a secret of the hosted environment.
+    # never receives a secret of the hosted environment. It keeps a full machine: the database
+    # needs one (R6).
+    needs: records
+    if: ${{ !cancelled() && needs.records.outputs.full != 'false' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
       # - run: <start a disposable database and apply every migration>
